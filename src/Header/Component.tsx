@@ -1,6 +1,6 @@
 import configPromise from '@payload-config'
 import React from 'react'
-import { Header as HeaderType } from '@/payload-types'
+import { Header as HeaderType, User } from '@/payload-types'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button';
 import CartDrawer from '@/components/Cart/CartDrawer';
@@ -40,14 +40,8 @@ const MENU_ITEM_PROPS = {
   }
 } as const;
 
-export async function Header({ data }: { data: HeaderType }) {
+export async function Header({ data, user }: { data: HeaderType, user?: User | null }) {
 
-  const payload = await getPayload({ config: configPromise })
-  const { user } = await payload.auth({
-    headers: await headers(),
-  })
-
-  // 
   const cookieStore = await cookies();
   const token = cookieStore.get("payload-token")?.value ?? null;
 

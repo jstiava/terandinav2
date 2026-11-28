@@ -7,7 +7,7 @@ import { cn } from "@/utilities/cn"
 
 export default function ProductCard({ product, className, style = {}, disabledTitleIndent = false }: {
     product: Product,
-    className: string,
+    className?: string,
     style?: any,
     disabledTitleIndent?: boolean
 }) {

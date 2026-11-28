@@ -1,12 +1,13 @@
 'use client'
 
-import { ReactNode, useState } from "react"
+import { ReactNode, useContext, useState } from "react"
 import * as Drawer from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { CircleUserIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { User } from "@/payload-types";
 import TokenHealthWidget from "@/components/AdminDrawer/TokenHealthWidget";
+import { CartProvider } from "@/components/Cart/CartProviderComponent";
 
 
 
@@ -18,6 +19,7 @@ export default function AdminDrawerClient(props: {
 
     const router = useRouter();
     const [isAdminOpen, setIsAdminOpen] = useState(false);
+    const { ...CartContext } = useContext(CartProvider);
 
 
     return (
@@ -45,6 +47,10 @@ export default function AdminDrawerClient(props: {
                         <span className="text-xl font-black tracking-tight">Hi, {props.user.name}</span>
                         <span className="text-base">You are seeing this panel because you are signed in.</span>
                         <TokenHealthWidget initialToken={props.token} />
+
+                        {CartContext.cartToken && (
+                            <p className="debug">{JSON.stringify(CartContext.cartToken, null, 2)}</p>
+                        )}
                     </div>
                 </div>
             </Drawer.DrawerContent>

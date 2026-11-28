@@ -10,6 +10,7 @@ export default function SquarePaymentBox({ amount }: { amount: number }) {
   const cardRef = useRef<any>(null)
   const initializingRef = useRef(false)
 
+  const [state, setState] = useState<'stable' | 'loading' | 'done'>('stable');
   const [squareLoaded, setSquareLoaded] = useState(false)
   const [initializing, setInitializing] = useState(false)
   const [ready, setReady] = useState(false)
@@ -120,6 +121,7 @@ export default function SquarePaymentBox({ amount }: { amount: number }) {
         />
         <span>Secured with Square</span>
       </div>
+
       <SquarePayNowButton
         {...{
           cardRef,

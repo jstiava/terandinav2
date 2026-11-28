@@ -8,7 +8,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { CartProvider } from '@/components/Cart/CartProviderComponent'
 import PickupDeliveryOptions from '../../(frontend)/product/[slug]/PickupDeliveryOptions'
 import { useRouter } from 'next/navigation'
-import { createPaymentIntent, patchPaymentIntentWithTaxes } from './StripePaymentIntentService'
+import { patchPaymentIntentWithTaxes } from './patchPaymentIntentWithTaxes'
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -30,32 +30,18 @@ const CHECKOUT_PROCESS_PROGRESSION = [
 ]
 
 export default function CheckoutProcessAccordion() {
-  
-  const idempotencyKey = useRef(crypto.randomUUID())
-  const { ...CartContext } = useContext(CartProvider)
-  const router = useRouter()
+
+  const router = useRouter();
+  const { ...CartContext } = useContext(CartProvider);
 
   const [value, setValue] = useState(0)
   const [confirmLocationProcessState, setConfirmLocationProcessState] = useState<
     'stable' | 'loading' | 'done'
   >('stable');
 
-  useEffect(() => {
-    createPaymentIntent({
-      items: CartContext.cart!,
-      idempotencyKey: idempotencyKey.current,
-    })
-      .then((data) => CartContext.setCheckoutDetails(prev => ({
-        ...prev,
-        ...data
-      })))
-      .catch((err) => {
-        console.log(err)
-      })
 
-  }, []);
 
-  const handleConfirmPickupMethod = async (e: any) => {
+  const handleConfirmPickupMethod = async () => {
     setConfirmLocationProcessState('loading')
 
     if (!CartContext.cart) {
@@ -64,7 +50,7 @@ export default function CheckoutProcessAccordion() {
       return
     }
 
-    if (CartContext.checkoutDetails?.pickup == 'delivery' && !CartContext.checkoutDetails) {
+    if (CartContext.checkoutDetails?.pickup == 'delivery' && (!CartContext.checkoutDetails)) {
       alert('No address on the delivery')
       setConfirmLocationProcessState('stable')
       return
@@ -76,9 +62,21 @@ export default function CheckoutProcessAccordion() {
       return
     }
 
+    if (!CartContext.cartToken) {
+      alert('No cart token')
+      setConfirmLocationProcessState('stable')
+      return
+    }
+
+    if (!CartContext.checkoutDetails.billingAddress) {
+      alert('No billing address')
+      setConfirmLocationProcessState('stable')
+      return
+    }
+
     patchPaymentIntentWithTaxes({
-      items: CartContext.cart,
-      customer_details:
+      cartToken: CartContext.cartToken,
+      deliveryTo:
         CartContext.checkoutDetails.pickup == 'pickup'
           ? {
             name: 'Native Sun LLC',
@@ -86,9 +84,17 @@ export default function CheckoutProcessAccordion() {
             complete: true,
           }
           : CartContext.checkoutDetails.deliveryTo!,
+      billingAddress: CartContext.checkoutDetails?.billingAddress,
       paymentIntentId: CartContext.checkoutDetails?.paymentIntentId,
     })
       .then((data) => {
+
+        console.log(data)
+
+        if (!data.success) {
+          throw Error("Did not work out")
+        }
+
         CartContext.setCheckoutDetails((prev) => {
           if (!prev) {
             return null
@@ -104,13 +110,17 @@ export default function CheckoutProcessAccordion() {
         setTimeout(() => {
           setValue((prev) => prev + 1)
           setConfirmLocationProcessState('stable')
-        }, 500)
+        }, 500);
+
       })
       .catch((err) => {
         alert('Could not get tax rate for purchase.')
         console.log(err)
       })
   }
+
+
+
 
   const CHECKOUT_PROCESS_STEPS = [
     {
@@ -169,7 +179,7 @@ export default function CheckoutProcessAccordion() {
           <Button
             {...{
               onClick: (e) => {
-                
+
                 setValue((prev) => prev + 1)
               },
               disabled: !CartContext || !CartContext.checkoutDetails || !CartContext.checkoutDetails.emailAddress,
@@ -270,7 +280,7 @@ export default function CheckoutProcessAccordion() {
           {/* <span className="debug">{JSON.stringify(CartContext.location)}</span> */}
           <Button
             {...{
-              onClick: handleConfirmPickupMethod,
+              onClick: () => handleConfirmPickupMethod(),
               disabled:
                 !CartContext ||
                 !CartContext.checkoutDetails?.pickup ||
@@ -376,6 +386,20 @@ export default function CheckoutProcessAccordion() {
           )
         })}
       </Accordion.Accordion>
+
+      <p className="debug text-xs">{JSON.stringify({
+        // cartToken: CartContext.cartToken,
+        // deliveryTo:
+        //   CartContext.checkoutDetails?.pickup == 'pickup'
+        //     ? {
+        //       name: 'Native Sun LLC',
+        //       address: NATIVE_SUN_MERRILLVILLE_ADDRESS,
+        //       complete: true,
+        //     }
+        //     : CartContext.checkoutDetails?.deliveryTo!,
+        billingAddress: CartContext.checkoutDetails?.billingAddress,
+        // paymentIntentId: CartContext.checkoutDetails?.paymentIntentId,
+      }, null, 2)}</p>
     </div>
   )
 }

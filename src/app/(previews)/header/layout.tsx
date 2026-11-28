@@ -7,7 +7,7 @@ import {
     getPayload,
     RequiredDataFromCollection,
 } from 'payload'
-import { draftMode } from 'next/headers'
+import { draftMode, headers } from 'next/headers'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 
 
@@ -17,18 +17,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const { isEnabled: draft } = await draftMode()
 
     const payload = await getPayload({ config: configPromise });
+    const { user } = await payload.auth({
+        headers: await headers(),
+    })
 
     const headerData = await payload.findGlobal({
         slug: 'header',
-    depth: 1,
+        depth: 1,
         draft,
     });
 
     return (
         <>
-            <Header data={headerData} />
+            <Header {...{
+                data: headerData,
+                user
+            }} />
             {children}
-             {draft && <LivePreviewListener />}
+            {draft && <LivePreviewListener />}
             {/* <Footer /> */}
         </>
     )

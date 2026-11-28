@@ -9,15 +9,16 @@ import { useContext } from "react";
 
 
 export default function ProductCardInCart(props: {
+    id : string,
     product: Product,
-    size: NonNullable<Product["sizes"]>[number],
+    size: NonNullable<Product["sizes"]>[number] | null,
     totalQuantity: number,
-    quantity: number
+    quantity: number, 
 }) {
 
     const { ...CartContext } = useContext(CartProvider);
 
-    const sizeId = props.size.id;
+    const sizeId = props.size?.id;
 
     if (!sizeId) {
         return (
@@ -29,8 +30,9 @@ export default function ProductCardInCart(props: {
 
     return (
         <div
-
+            
             {...{
+                id: props.id,
                 className: "flex w-full gap-4 p-6 border rounded-sm"
             }}>
             <div className="flex flex-1 gap-4 min-w-0">
@@ -43,7 +45,7 @@ export default function ProductCardInCart(props: {
                     <span {...{
                         className: "uppercase "
                     }}>{props.product.name}</span>
-                    <span >{props.size?.label == 'custom' ? props.size.customLabel : defaultSizeToPlaintext(props.size?.label ?? props.size.customLabel ?? props.size.id ?? "No size label")}</span>
+                    <span >{props.size?.label == 'custom' ? props.size.customLabel : defaultSizeToPlaintext(props.size?.label ?? props.size?.customLabel ?? props.size?.id ?? "No size label")}</span>
                     <span >Quantity: {props.quantity}</span>
 
                     <div className="flex items-center w-full flex-wrap gap-2 pt-2">
@@ -51,7 +53,7 @@ export default function ProductCardInCart(props: {
                             <>
                                 <Button {...{
                                     variant: "outline",
-                                    disabled: props.quantity <= 1,
+                                    disabled: CartContext.isLocked || props.quantity <= 1,
                                     className: "w-fit text-xs py-1 px-4 gap-1 flex items-center rounded-full",
                                     onClick: e => {
                                         CartContext.swap({
@@ -69,7 +71,7 @@ export default function ProductCardInCart(props: {
 
                                 <Button {...{
                                     variant: "outline",
-                                    disabled: props.quantity == props.totalQuantity,
+                                    disabled: CartContext.isLocked || props.quantity == props.totalQuantity,
                                     className: "w-fit text-xs py-1 px-4 gap-1 flex items-center rounded-full",
                                     onClick: e => {
                                         CartContext.swap({
@@ -89,11 +91,12 @@ export default function ProductCardInCart(props: {
 
                         <Button {...{
                             variant: "outline",
+                            disabled: CartContext.isLocked,
                             className: "w-fit text-xs py-1 px-4 gap-1 flex items-center rounded-full",
                             onClick: e => {
                                 CartContext.remove({
                                     product_id: props.product.id,
-                                    size: props.size.id
+                                    size: props.size?.id
                                 })
                             }
                         }}><XIcon /> Remove</Button>
@@ -117,7 +120,7 @@ export default function ProductCardInCart(props: {
 }
 
 
-const defaultSizeToPlaintext = (target: string) => {
+export const defaultSizeToPlaintext = (target: string) => {
 
     try {
         const DEFAULT_CONVERSION_VALUES = {

@@ -5,13 +5,14 @@ import { useContext, useState } from 'react'
 import { CartProvider } from '@/components/Cart/CartProviderComponent'
 import { CheckIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import handlePackageAndLockCart from '@/app/(session)/(frontend)/checkout/handlePackageAndLockCart'
 
 export default function ContinueToCheckoutButton() {
 
-    const CartContext = useContext(CartProvider);
+    const { ...CartContext } = useContext(CartProvider);
     const router = useRouter();
 
-    const [state, setState] = useState<'stable' | 'loading' | 'done'>('stable');
+    const [state, setState] = useState<'stable' | 'loading' | 'done' | 'error'>('stable');
 
     const onClick = async () => {
 
@@ -23,9 +24,10 @@ export default function ContinueToCheckoutButton() {
             return
         }
 
-        setState('loading')
-        // handleAddToCart();
-        router.push('/checkout');
+        setState('loading');
+
+        const result = await CartContext.handleGoToCheckout();
+        router.push(result && result.success ? '/checkout' : '/checkout/precheck');
 
         setTimeout(() => {
             // setIsDrawerOpen(true);

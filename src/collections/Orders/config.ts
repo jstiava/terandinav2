@@ -1,21 +1,25 @@
 import type { CollectionConfig } from 'payload'
-import { authenticated } from '../../access/authenticated'
+import { authenticated, isAdmin } from '../../access/authenticated'
 
 
 export const Orders: CollectionConfig = {
     slug: 'orders',
     access: {
         create: () => false,
-        delete: () => false,
+        delete: isAdmin,
         read: authenticated,
-        update: () => false,
+        update: isAdmin,
     },
     admin: {
         defaultColumns: [
+            'id',
             'name',
+            'status',
+            'cart',
+            'orderTrackingToken',
             'updatedAt',
         ],
-        useAsTitle: 'name',
+        useAsTitle: 'id',
     },
 
     fields: [
@@ -30,13 +34,32 @@ export const Orders: CollectionConfig = {
                         {
                             name: 'name',
                             type: 'text',
-                            required: true,
+                        },
+                        {
+                            name: 'firstName',
+                            type: 'text',
+                        },
+                        {
+                            name: 'lastName',
+                            type: 'text',
+                        },
+                        {
+                            name: 'emailAddress',
+                            type: 'text',
+                        },
+                        {
+                            name: 'phone',
+                            type: 'text',
+                        },
+                         {
+                            name: 'isTest',
+                            type: 'checkbox',
+                            defaultValue: true
                         },
                         {
                             name: "customer",
                             type: "relationship",
                             relationTo: "crm",
-                            required: true,
                             hasMany: false
                         },
                         {
@@ -46,10 +69,13 @@ export const Orders: CollectionConfig = {
                                 { label: "Pickup", value: "pickup" },
                                 { label: "Delivery", value: 'delivery' }
                             ],
-                            required: true
                         },
                         {
                             name: 'delivery_to',
+                            type: 'json',
+                        },
+                        {
+                            name: 'billingAddress',
                             type: 'json',
                         },
                         {
@@ -65,13 +91,45 @@ export const Orders: CollectionConfig = {
                             ],
                             required: true
                         },
+                        {
+                            name: 'checksum',
+                            type: 'text',
+                            hidden: true,
+                        },
+                        {
+                            name: 'orderTrackingToken',
+                            type: 'text',
+                            access: {
+                                update: () => false,
+                                create: () => false
+                            }
+                        },
                     ],
                 },
                 {
                     label: 'Order Contents',
                     fields: [
                         {
+                            name: "totalPreTaxValueInCents",
+                            type: "number",
+                        },
+                        {
+                            name: "taxesAddedInCents",
+                            type: "number",
+                        },
+                        {
+                            name: "totalSaleInCents",
+                            type: "number",
+                        },
+                        {
                             name: "cart",
+                            labels: {
+                                plural: "items",
+                                singular: "item"
+                            },
+                            admin: {
+                                initCollapsed: true,
+                            },
                             type: "array",
                             fields: [
                                 {
@@ -88,7 +146,7 @@ export const Orders: CollectionConfig = {
                                     type: 'number'
                                 },
                                 {
-                                    name: "price",
+                                    name: "priceInCents",
                                     type: "number"
                                 }
                             ]
@@ -103,6 +161,9 @@ export const Orders: CollectionConfig = {
                         {
                             name: 'history',
                             type: "array",
+                            admin: {
+                                initCollapsed: true,
+                            },
                             fields: [
                                 {
                                     name: "type",
@@ -112,14 +173,25 @@ export const Orders: CollectionConfig = {
                                         { label: "Progress made", value: "progress_made" },
                                         { label: "Edit", value: "edit" },
                                         { label: "Default", value: "default" },
-                                        { label: "Square", value: "square"},
-                                        { label: "Shippo", value: "shippo"}
+                                        { label: "Square", value: "square" },
+                                        { label: "Shippo", value: "shippo" }
                                     ]
                                 },
                                 {
                                     name: "description",
                                     type: "text",
                                     required: true
+                                },
+                                {
+                                    name: "createdAt",
+                                    type: 'date',
+                                    required: true,
+                                    admin: {
+                                        date: {
+                                            pickerAppearance: 'dayAndTime',
+                                            displayFormat: 'MMM d, yyyy h:mm a',
+                                        },
+                                    },
                                 },
 
                             ]

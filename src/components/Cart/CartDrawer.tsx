@@ -69,13 +69,16 @@ export default function CartDrawer() {
                             const chosenSize = item.size ? item.product.sizes?.find(x => x.id == item.size) : null;
                             const totalQuantity = chosenSize?.count ?? 0;
 
+                            const key = `${item.id}_${chosenSize?.id ?? 'no_chosen_size'}`
+
                             if (!chosenSize) {
                                 return <span key={item.id}>Something went wrong with {item.id}</span>
                             }
 
                             return (
                                 <ProductCardInCart
-                                    key={`${item.id}_${chosenSize?.id ?? 'no_chosen_size'}`} {...{
+                                    key={key} {...{
+                                        id: key,
                                         product: item.product,
                                         quantity: item.quantity,
                                         size: chosenSize,
@@ -88,18 +91,25 @@ export default function CartDrawer() {
                     </div>
                     <div className="flex flex-col items-center justify-center flex-col w-full p-4 gap-2">
 
-                        <ContinueToCheckoutButton />
-                        
-                        <Button {...{
-                            className: "w-full",
-                            size: 'lg',
-                            variant: "outline",
-                            onClick: e => {
-                                CartContext.close()
-                            }
-                        }}>
-                            Keep Shopping
-                        </Button>
+                        {CartContext.isLocked ? (
+                            <>
+                            </>
+                        ) : (
+                            <>
+                                <ContinueToCheckoutButton />
+
+                                <Button {...{
+                                    className: "w-full",
+                                    size: 'lg',
+                                    variant: "outline",
+                                    onClick: e => {
+                                        CartContext.close()
+                                    }
+                                }}>
+                                    Keep Shopping
+                                </Button>
+                            </>
+                        )}
                     </div>
                 </div>
 

@@ -25,12 +25,12 @@ export type VariableTypeMap = {
   'shippo:rates': Rate[],
   'shippo:parcel': Parcel,
   'cart': {
-    product: Product | undefined;
-    product_id: string | undefined;
-    quantity: number;
-    size: string | null | undefined;
-    id: string;
-  }[]
+    product?: string | Product | null | undefined;
+    size?: string | null;
+    quantity?: number | null;
+    priceInCents?: number | null;
+    id?: string | null;
+}[]
 }
 
 export const TriggerVariableToPayloadType: Record<string, Field['type'] | 'custom'> = {
@@ -203,6 +203,7 @@ export const ACTION_TRIGGERS_WITH_VARIABLES = [
           { label: "Delivery", value: "delivery" }
         ]
       },
+      { label: 'Email Address', value: 'order:emailAddress', type: 'string' },
       { label: 'Send Marketing Emails', value: 'order:isSendMeMarketingEmails', type: 'boolean' },
       { label: 'Shipping Same as Billing Address', value: 'order:isShippingSameAsBillingAddress', type: 'boolean' },
       { label: 'Payment Intent ID', value: 'order:paymentIntentId', type: 'string' },
@@ -236,7 +237,6 @@ export const ACTION_TRIGGERS_WITH_VARIABLES = [
       { label: "Shippo parcel", value: "shippo:parcel", type: "shippo:parcel" },
 
       // Billing address
-      { label: 'Email Address', value: 'order:billingAddress:emailAddress', type: 'string' },
       { label: 'Full Name', value: 'order:billingAddress:name', type: 'string' },
       { label: 'First Name', value: 'order:billingAddress:firstName', type: 'string' },
       { label: 'Last Name', value: 'order:billingAddress:lastName', type: 'string' },
@@ -249,7 +249,6 @@ export const ACTION_TRIGGERS_WITH_VARIABLES = [
       { label: 'Address Complete', value: 'order:billingAddress:complete', type: 'boolean' },
 
       // Delivery to
-      { label: 'Email Address', value: 'order:deliveryTo:emailAddress', type: 'string' },
       { label: 'Full Name', value: 'order:deliveryTo:name', type: 'string' },
       { label: 'First Name', value: 'order:deliveryTo:firstName', type: 'string' },
       { label: 'Last Name', value: 'order:deliveryTo:lastName', type: 'string' },

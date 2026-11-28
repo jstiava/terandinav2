@@ -2,6 +2,7 @@
 
 import { formatPrice } from "@/collections/Products/formatPrice";
 import { CartProvider } from "@/components/Cart/CartProviderComponent"
+import { defaultSizeToPlaintext } from "@/components/Cart/ProductCardInCart";
 import ImageWithSkeleton from "@/components/ImageWithSkeleton";
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
@@ -34,22 +35,12 @@ export default function CheckoutCartInventory() {
                                 <span {...{
                                     className: "uppercase "
                                 }}>{item.product.name}</span>
-                                <span >{chosenSize?.label == 'custom' ? chosenSize.customLabel : chosenSize?.label}</span>
+                                <span >{chosenSize ? chosenSize.label == 'custom' ? chosenSize.customLabel : defaultSizeToPlaintext(chosenSize?.label ?? chosenSize.customLabel ?? chosenSize.id ?? "No size label") : "No size label"}</span>
                                 <span >Quantity: {item.quantity}</span>
                             </div>
                         </div>
                         <div className="flex flex-col w-fit items-end text-xs gap-0">
                             <span>{item.product.prices && item.product.prices.length > 0 ? formatPrice(item.product.prices[0].amount * 100 * item.quantity, item.product.prices[0].currency) : "--"}</span>
-                            <Button {...{
-                                variant: "link",
-                                className: "w-fit text-xs p-0 gap-0",
-                                onClick: e => {
-                                    CartContext.remove({
-                                        product_id: item.id,
-                                        size: item.size
-                                    })
-                                }
-                            }}><XIcon />Remove</Button>
                         </div>
                     </div>
                 )

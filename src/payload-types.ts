@@ -682,7 +682,7 @@ export interface Email {
     };
     [k: string]: unknown;
   } | null;
-  template?: ('order_fufillment_receipt' | 'blank_template' | 'custom') | null;
+  template?: ('order_fufillment_receipt' | 'text_only' | 'blank_template' | 'custom') | null;
   blocks?: (EmailContentBlock | EmailButtonBlock | EmailImageBlock)[] | null;
   variables?: {
     /**
@@ -741,6 +741,10 @@ export interface Email {
      * order:pickup
      */
     'order:pickup'?: ('pickup' | 'delivery') | null;
+    /**
+     * order:emailAddress
+     */
+    'order:emailAddress'?: string | null;
     /**
      * order:isSendMeMarketingEmails
      */
@@ -802,10 +806,6 @@ export interface Email {
       | boolean
       | null;
     /**
-     * order:billingAddress:emailAddress
-     */
-    'order:billingAddress:emailAddress'?: string | null;
-    /**
      * order:billingAddress:name
      */
     'order:billingAddress:name'?: string | null;
@@ -845,10 +845,6 @@ export interface Email {
      * order:billingAddress:complete
      */
     'order:billingAddress:complete'?: boolean | null;
-    /**
-     * order:deliveryTo:emailAddress
-     */
-    'order:deliveryTo:emailAddress'?: string | null;
     /**
      * order:deliveryTo:name
      */
@@ -995,9 +991,14 @@ export interface EmailImageBlock {
  */
 export interface Order {
   id: string;
-  name: string;
-  customer: string | Crm;
-  delivery_type: 'pickup' | 'delivery';
+  name?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  emailAddress?: string | null;
+  phone?: string | null;
+  isTest?: boolean | null;
+  customer?: (string | null) | Crm;
+  delivery_type?: ('pickup' | 'delivery') | null;
   delivery_to?:
     | {
         [k: string]: unknown;
@@ -1007,13 +1008,27 @@ export interface Order {
     | number
     | boolean
     | null;
+  billingAddress?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   status: 'incomplete' | 'paid' | 'en-route' | 'received' | 'triggered_return' | 'refunded';
+  checksum?: string | null;
+  orderTrackingToken?: string | null;
+  totalPreTaxValueInCents?: number | null;
+  taxesAddedInCents?: number | null;
+  totalSaleInCents?: number | null;
   cart?:
     | {
         product?: (string | null) | Product;
         size?: string | null;
         quantity?: number | null;
-        price?: number | null;
+        priceInCents?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -1021,6 +1036,7 @@ export interface Order {
     | {
         type?: ('action_required' | 'progress_made' | 'edit' | 'default' | 'square' | 'shippo') | null;
         description: string;
+        createdAt: string;
         id?: string | null;
       }[]
     | null;
@@ -1038,7 +1054,8 @@ export interface Crm {
   fullName?: string | null;
   emailAddress?: string | null;
   phoneNumber?: string | null;
-  isTest: boolean;
+  isTest?: boolean | null;
+  isSubscribedToNewsletter?: ('subscribed' | 'not_subscribed') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1327,6 +1344,7 @@ export interface EmailsSelect<T extends boolean = true> {
         'user:email_address'?: T;
         'user:role'?: T;
         'order:pickup'?: T;
+        'order:emailAddress'?: T;
         'order:isSendMeMarketingEmails'?: T;
         'order:isShippingSameAsBillingAddress'?: T;
         'order:paymentIntentId'?: T;
@@ -1344,7 +1362,6 @@ export interface EmailsSelect<T extends boolean = true> {
             };
         'shippo:rates'?: T;
         'shippo:parcel'?: T;
-        'order:billingAddress:emailAddress'?: T;
         'order:billingAddress:name'?: T;
         'order:billingAddress:firstName'?: T;
         'order:billingAddress:lastName'?: T;
@@ -1355,7 +1372,6 @@ export interface EmailsSelect<T extends boolean = true> {
         'order:billingAddress:address:postal_code'?: T;
         'order:billingAddress:address:state'?: T;
         'order:billingAddress:complete'?: T;
-        'order:deliveryTo:emailAddress'?: T;
         'order:deliveryTo:name'?: T;
         'order:deliveryTo:firstName'?: T;
         'order:deliveryTo:lastName'?: T;
@@ -1546,17 +1562,28 @@ export interface ProductsSelect<T extends boolean = true> {
  */
 export interface OrdersSelect<T extends boolean = true> {
   name?: T;
+  firstName?: T;
+  lastName?: T;
+  emailAddress?: T;
+  phone?: T;
+  isTest?: T;
   customer?: T;
   delivery_type?: T;
   delivery_to?: T;
+  billingAddress?: T;
   status?: T;
+  checksum?: T;
+  orderTrackingToken?: T;
+  totalPreTaxValueInCents?: T;
+  taxesAddedInCents?: T;
+  totalSaleInCents?: T;
   cart?:
     | T
     | {
         product?: T;
         size?: T;
         quantity?: T;
-        price?: T;
+        priceInCents?: T;
         id?: T;
       };
   history?:
@@ -1564,6 +1591,7 @@ export interface OrdersSelect<T extends boolean = true> {
     | {
         type?: T;
         description?: T;
+        createdAt?: T;
         id?: T;
       };
   updatedAt?: T;
@@ -1594,6 +1622,7 @@ export interface CrmSelect<T extends boolean = true> {
   emailAddress?: T;
   phoneNumber?: T;
   isTest?: T;
+  isSubscribedToNewsletter?: T;
   updatedAt?: T;
   createdAt?: T;
 }

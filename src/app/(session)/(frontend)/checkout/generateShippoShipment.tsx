@@ -31,32 +31,3 @@ export async function generateShippoShipment({
     return shipment
 }
 
-export async function purchaseShippoLabel({rateId, orderId}: {
-    rateId: string,
-    orderId: string
-}) {
-
-    const transaction = await shippo.transactions.create({
-        rate: rateId,
-        labelFileType: 'PDF_4x6',
-        async: false,
-        metadata: `Order ${orderId}`,
-    })
-
-    if (transaction.status !== 'SUCCESS') {
-        throw new Error(
-            `Label purchase failed: ${transaction.messages?.map((message) => message.text).join(', ') || transaction.status}`,
-        )
-    }
-
-    const label = {
-        transactionId: transaction.objectId,
-        labelUrl: transaction.labelUrl,
-        trackingNumber: transaction.trackingNumber,
-        trackingUrl: transaction.trackingUrlProvider, 
-    }
-
-    return {
-        label
-    }
-}

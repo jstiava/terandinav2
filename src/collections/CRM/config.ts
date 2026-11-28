@@ -45,8 +45,17 @@ export const CRM: CollectionConfig = {
             name: 'isTest',
             type: 'checkbox',
             defaultValue: false,
-            required: true
         },
+        {
+            name: "isSubscribedToNewsletter",
+            label: "Is subscribed to newsletter?",
+            type: "select",
+            defaultValue: "not_subscribed",
+            options: [ 
+                { label: "Subscribed", value: 'subscribed' },
+                { label: "Not subscribed", value: 'not_subscribed' }
+            ]
+        }
 
     ]
 }

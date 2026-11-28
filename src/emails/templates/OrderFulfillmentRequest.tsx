@@ -28,7 +28,7 @@ import { Rate } from 'shippo';
 
 const WithSuccessfullPurchaseComplete = ACTION_TRIGGERS_WITH_VARIABLES.find(x => x.value == 'user:with_successful_purchase_complete')!
 export type WithSuccessfullPurchaseCompleteVariables = {
-  [V in (typeof WithSuccessfullPurchaseComplete.variables)[number] as V['value']]:
+    [V in (typeof WithSuccessfullPurchaseComplete.variables)[number]as V['value']]:
     VariableTypeMap[V['type']]
 }
 
@@ -71,7 +71,7 @@ function OrderFulfillmentRequest(props: {
                         {props.variables['order:billingAddress:address:line1']} {props.variables['order:billingAddress:address:line2']}, {props.variables['order:billingAddress:address:city']}, {props.variables['order:billingAddress:address:state']}, {props.variables['order:billingAddress:address:country']} {props.variables['order:billingAddress:address:postal_code']}
                     </Text>
                     <Text className="m-0 text-[14px] leading-[2] text-[#747474] font-medium">
-                        {props.variables['order:billingAddress:emailAddress']}
+                        {props.variables['order:emailAddress']}
                     </Text>
                 </Section>
                 <Hr className="border-[#E5E5E5] m-0" />
@@ -91,13 +91,13 @@ function OrderFulfillmentRequest(props: {
                                 {props.variables['order:deliveryTo:address:line1']} {props.variables['order:deliveryTo:address:line2']}, {props.variables['order:deliveryTo:address:city']}, {props.variables['order:deliveryTo:address:state']}, {props.variables['order:deliveryTo:address:country']} {props.variables['order:deliveryTo:address:postal_code']}
                             </Text>
                             <Text className="m-0 text-[14px] leading-[2] text-[#747474] font-medium">
-                                {props.variables['order:deliveryTo:emailAddress']}
+                                {props.variables['order:emailAddress']}
                             </Text>
                         </>
                     )}
                 </Section>
                 <Hr className="border-[#E5E5E5] m-0" />
-                <Section className="py-10 px-10" align='left'>
+                {/* <Section className="py-10 px-10" align='left'>
 
                     <Text className="m-0 text-[15px] leading-[2] font-bold mb-5">
                         Items
@@ -137,7 +137,7 @@ function OrderFulfillmentRequest(props: {
                         )
                     })}
 
-                </Section>
+                </Section> */}
                 <Hr className="border-[#E5E5E5] m-0" />
                 {props.variables['shippo:rates'] && (
                     <ShippingRatesEmailComponent {...{
@@ -171,6 +171,7 @@ function OrderFulfillmentRequest(props: {
                     </Row>
                 </Section>
                 {props.children}
+                <p className='debug'>{JSON.stringify(props.variables, null, 2)}</p>
             </Container>
         )
 

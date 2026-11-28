@@ -57,6 +57,12 @@ export default buildConfig({
     },
     autoRefresh: true,
     components: {
+      views: {
+        myCustomView: {
+          Component: '@/collections/Emails/OpenGraphViewPage',
+          path: '/my-custom-page'
+        }
+      },
       beforeNavLinks: ['@/components/AfterNavLinks'], 
       afterDashboard: ['@/components/AfterDashboard'],
       graphics: {

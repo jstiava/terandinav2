@@ -23,6 +23,7 @@ import BlankTemplate from '@/emails/templates/BlankTemplate'
 import { slugify } from '@/utilities/slugify'
 import TextOnlyEmailTemplate from '@/emails/templates/TextOnlyEmailTemplate'
 import TextOnlyEmailPreview from '@/emails/preview/TextOnlyEmailPreview'
+import path from 'path'
 
 const EMAIL_BLOCKS = [EmailContent, EmailButton, EmailImage]
 export type EmailBlockType = (EmailContentBlock | EmailButtonBlock | EmailImageBlock)[]
@@ -411,8 +412,8 @@ export const Emails: CollectionConfig<'pages'> = {
         if (!data) {
           return data
         }
-        if ((!data.slug || data.slug == '') && data.name) {
-          data.slug = slugify(data.name)
+        if ((!data.slug || data.slug == '') && data.title) {
+          data.slug = slugify(data.title)
         }
         return data
       },

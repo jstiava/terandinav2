@@ -208,8 +208,8 @@ export default function SearchDrawer(props: {
                                     </div>
 
 
-                                    {/* Sorts and filters */}
-                                    <Collapsible {...{
+                                    {/* HIDDEN - Sorts and filters */}
+                                    {/* <Collapsible {...{
                                         open: isSortsFiltersOpen,
                                         onOpenChange: open => setIsSortsFiltersOpen(open)
                                     }}>
@@ -364,7 +364,7 @@ export default function SearchDrawer(props: {
                                                 className: "rounded-full mb-1 pointer-events-auto"
                                             }}>{isSortsFiltersOpen ? <>Hide <ChevronUpIcon /></> : <><SlidersHorizontalIcon /> Filters</>}</Button>
                                         </CollapsibleTrigger>
-                                    </Collapsible>
+                                    </Collapsible> */}
                                 </div>
                             </div>
 
