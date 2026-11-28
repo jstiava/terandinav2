@@ -62,7 +62,11 @@ export default function ActiveCartDialog() {
     return (
         <Dialog.Dialog {...{
             open: isOpen,
-            onOpenChange: e => {
+            onOpenChange: (open) => {
+                if (!open) {
+                    localStorage.removeItem("cartToken")
+                    setIsOpen(false);
+                }
                 return;
             }
         }}>

@@ -27,6 +27,13 @@ export default function ContinueToCheckoutButton() {
         setState('loading');
 
         const result = await CartContext.handleGoToCheckout();
+
+        if (!result.success) {
+            console.log(result);
+            alert("Cannot go to checkout")
+            return;
+        }
+
         router.push(result && result.success ? '/checkout' : '/checkout/precheck');
 
         setTimeout(() => {

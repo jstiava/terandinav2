@@ -85,8 +85,8 @@ export default function CheckoutPrecheckPage() {
 
                 <Button {...{
                     disabled: !CartContext.checkoutDetails || !CartContext.checkoutDetails.emailAddress,
-                    className: 'w-full h-12'
-                    // onClick: handleSubmit
+                    className: 'w-full h-12',
+                    onClick
                 }}>{state == 'loading' ? 'Securing your cart...' : <>Proceed to checkout <ArrowRightIcon /></>}</Button>
             </main>
         </div>
