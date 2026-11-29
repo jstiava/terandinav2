@@ -28,12 +28,6 @@ export default function ContinueToCheckoutButton() {
 
         const result = await CartContext.handleGoToCheckout();
 
-        if (!result.success) {
-            console.log(result);
-            alert("Cannot go to checkout")
-            return;
-        }
-
         router.push(result && result.success ? '/checkout' : '/checkout/precheck');
 
         setTimeout(() => {
@@ -44,7 +38,7 @@ export default function ContinueToCheckoutButton() {
 
     }
 
-    return (
+    return ( 
         <div className="flex gap-1 w-full flex-col">
             <Button {...{
                 className: "w-full h-12",
