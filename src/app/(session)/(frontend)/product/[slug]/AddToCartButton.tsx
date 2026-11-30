@@ -9,12 +9,16 @@ import { useMediaQuery } from '@/utilities/useMediaQuery'
 import * as Dialog from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Field, FieldContent, FieldLabel } from '@/components/ui/field'
+import { useRouter } from 'next/navigation'
 
 export default function AddToCartButton() {
+
+  const router = useRouter();
   const { ...ProductContext } = useContext(ProductProvider)
   const CartContext = useContext(CartProvider)
 
   const [state, setState] = useState<'stable' | 'loading' | 'done'>('stable');
+
   const [message, setMessage] = useState<string | null>(null)
 
   const [notifyEmail, setNotifyEmail] = useState<string | null>(null);
@@ -57,7 +61,8 @@ export default function AddToCartButton() {
 
     setState('loading')
     handleAddToCart();
-  }
+  };
+
 
   if (ProductContext.isSoldOut) {
     return (
@@ -114,7 +119,7 @@ export default function AddToCartButton() {
       <Button
         {...{
           className: '',
-          variant: 'default',
+          variant: 'outline',
           onClick,
           size: 'lg',
         }}
@@ -124,7 +129,7 @@ export default function AddToCartButton() {
           <div
             {...{
               className:
-                'h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white',
+                'h-4 w-4 animate-spin rounded-full border-2 border-black/30 border-t-black',
             }}
           />
         )}
@@ -134,6 +139,32 @@ export default function AddToCartButton() {
             Added to cart
           </>
         )}
+      </Button>
+      <Button  {...{
+        className: 'bg-black',
+        variant: 'default',
+        size: 'lg',
+        onClick: async (e) => {
+
+          const productItem = {
+            id: ProductContext.product.id,
+            size: ProductContext.size?.id,
+            quantity: 1,
+            product: ProductContext.product,
+          };
+          const newCart = CartContext.add({
+            item: productItem,
+            isChangeCart: false
+          });
+
+          const result = await CartContext.handleGoToCheckout({
+            cart: newCart ?? [productItem]
+          });
+
+          router.push(result && result.success ? '/checkout' : '/checkout/precheck');
+        }
+      }}>
+        Buy Now
       </Button>
       {message && <span className='text-xs text-red-400'>{message}</span>}
     </div>

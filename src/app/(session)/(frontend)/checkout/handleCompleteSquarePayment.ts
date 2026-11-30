@@ -126,7 +126,9 @@ export default async function handleCompleteSquarePayment(props: {
                 ),
                 // @ts-ignore
                 "order:cart": order.cart,
-                'order:emailAddress': order.emailAddress
+                'order:emailAddress': order.emailAddress,
+                'order:billingAddress:address': `${billing_address.line1},${billing_address.line2 ? ` ${billing_address.line2},`  :  ""} ${billing_address.city}, ${billing_address.state}, ${billing_address.country} ${billing_address.postal_code}`,
+                'order:deliveryTo:address': `${delivery_address.line1},${delivery_address.line2 ? ` ${delivery_address.line2},`  :  ""} ${delivery_address.city}, ${delivery_address.state}, ${delivery_address.country} ${delivery_address.postal_code}`
             }
         });
 

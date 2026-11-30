@@ -27,9 +27,42 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   return `/${slug}`
 }
 
+const TEXT_STATE_CONFIG = {
+  highlight: {
+    muted: {
+      label: 'Muted',
+      css: { opacity: '0.5' },
+      // className: 'opacity-50',
+    },
+  },
+} as const
+
 const jsxConverters = ({ defaultConverters, variables }: any) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
+  // @ts-ignore
+  text: ({ node, ...rest }) => {
+
+    const baseElement =
+      typeof defaultConverters.text === 'function'
+        ? defaultConverters.text({ node, ...rest })
+        : node.text
+
+    const selectedKey = node.$?.highlight as keyof typeof TEXT_STATE_CONFIG.highlight | undefined
+    const stateDef = selectedKey ? TEXT_STATE_CONFIG.highlight[selectedKey] : undefined
+
+    if (!stateDef) return baseElement
+
+    return (
+      <span
+        // @ts-ignore
+        className={stateDef.className}
+        style={stateDef.css as React.CSSProperties}
+      >
+        {baseElement}
+      </span>
+    )
+  },
   heading: ({ node, nodesToJSX }: any) => {
     const children = nodesToJSX({
       nodes: node.children,

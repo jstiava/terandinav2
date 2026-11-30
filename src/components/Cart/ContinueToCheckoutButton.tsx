@@ -34,8 +34,7 @@ export default function ContinueToCheckoutButton() {
             // setIsDrawerOpen(true);
             CartContext.close();
             setState('stable')
-        }, 1000)
-
+        }, 1000);
     }
 
     return ( 

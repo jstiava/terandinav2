@@ -76,6 +76,7 @@ export interface Config {
     parcels: Parcel;
     crm: Crm;
     users: User;
+    search: Search;
     'payload-kv': PayloadKv;
     'payload-folders': FolderInterface;
     'payload-locked-documents': PayloadLockedDocument;
@@ -103,6 +104,7 @@ export interface Config {
     parcels: ParcelsSelect<false> | ParcelsSelect<true>;
     crm: CrmSelect<false> | CrmSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    search: SearchSelect<false> | SearchSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -546,7 +548,7 @@ export interface Product {
    * Select up to 4 icons to display on the product.
    */
   icons?: ('ships_from_us' | 'returns' | 'hypoallergenic' | 'indigenous_artisans')[] | null;
-  blocks?: (ContentBlock | CarouselBlock | CatalogBlock)[] | null;
+  blocks?: (CarouselBlock | ContentBlock | RowBlock | CatalogBlock)[] | null;
   /**
    * In variant-level inventory, 3 small and 3 medium = 6 unique products. In shared inventory mode, 3 small and 3 medium = 3 unique products.
    */
@@ -683,7 +685,16 @@ export interface Email {
     [k: string]: unknown;
   } | null;
   template?: ('order_fufillment_receipt' | 'text_only' | 'blank_template' | 'custom') | null;
-  blocks?: (EmailContentBlock | EmailButtonBlock | EmailImageBlock)[] | null;
+  blocks?:
+    | (
+        | EmailContentBlock
+        | EmailButtonBlock
+        | EmailImageBlock
+        | EmailHeaderBlock
+        | EmailSeperatorBlock
+        | EmailCartBlock
+      )[]
+    | null;
   variables?: {
     /**
      * from:first_name
@@ -818,6 +829,10 @@ export interface Email {
      */
     'order:billingAddress:lastName'?: string | null;
     /**
+     * order:billingAddress:address
+     */
+    'order:billingAddress:address'?: string | null;
+    /**
      * order:billingAddress:address:line1
      */
     'order:billingAddress:address:line1'?: string | null;
@@ -857,6 +872,10 @@ export interface Email {
      * order:deliveryTo:lastName
      */
     'order:deliveryTo:lastName'?: string | null;
+    /**
+     * order:deliveryTo:address
+     */
+    'order:deliveryTo:address'?: string | null;
     /**
      * order:deliveryTo:address:line1
      */
@@ -971,7 +990,7 @@ export interface EmailButtonBlock {
  * via the `definition` "EmailImageBlock".
  */
 export interface EmailImageBlock {
-  image: string | Media;
+  media?: (string | null) | Media;
   props?:
     | {
         [k: string]: unknown;
@@ -984,6 +1003,35 @@ export interface EmailImageBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'emailImage';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailHeaderBlock".
+ */
+export interface EmailHeaderBlock {
+  title?: string | null;
+  subtitle?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'emailHeader';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailSeperatorBlock".
+ */
+export interface EmailSeperatorBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'emailSeperator';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailCartBlock".
+ */
+export interface EmailCartBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'emailCart';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1089,6 +1137,17 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search".
+ */
+export interface Search {
+  id: string;
+  text?: string | null;
+  quantity?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1146,6 +1205,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: string | User;
+      } | null)
+    | ({
+        relationTo: 'search';
+        value: string | Search;
       } | null)
     | ({
         relationTo: 'payload-folders';
@@ -1326,6 +1389,9 @@ export interface EmailsSelect<T extends boolean = true> {
         emailContent?: T | EmailContentBlockSelect<T>;
         emailButton?: T | EmailButtonBlockSelect<T>;
         emailImage?: T | EmailImageBlockSelect<T>;
+        emailHeader?: T | EmailHeaderBlockSelect<T>;
+        emailSeperator?: T | EmailSeperatorBlockSelect<T>;
+        emailCart?: T | EmailCartBlockSelect<T>;
       };
   variables?:
     | T
@@ -1365,6 +1431,7 @@ export interface EmailsSelect<T extends boolean = true> {
         'order:billingAddress:name'?: T;
         'order:billingAddress:firstName'?: T;
         'order:billingAddress:lastName'?: T;
+        'order:billingAddress:address'?: T;
         'order:billingAddress:address:line1'?: T;
         'order:billingAddress:address:line2'?: T;
         'order:billingAddress:address:city'?: T;
@@ -1375,6 +1442,7 @@ export interface EmailsSelect<T extends boolean = true> {
         'order:deliveryTo:name'?: T;
         'order:deliveryTo:firstName'?: T;
         'order:deliveryTo:lastName'?: T;
+        'order:deliveryTo:address'?: T;
         'order:deliveryTo:address:line1'?: T;
         'order:deliveryTo:address:line2'?: T;
         'order:deliveryTo:address:city'?: T;
@@ -1415,8 +1483,34 @@ export interface EmailButtonBlockSelect<T extends boolean = true> {
  * via the `definition` "EmailImageBlock_select".
  */
 export interface EmailImageBlockSelect<T extends boolean = true> {
-  image?: T;
+  media?: T;
   props?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailHeaderBlock_select".
+ */
+export interface EmailHeaderBlockSelect<T extends boolean = true> {
+  title?: T;
+  subtitle?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailSeperatorBlock_select".
+ */
+export interface EmailSeperatorBlockSelect<T extends boolean = true> {
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailCartBlock_select".
+ */
+export interface EmailCartBlockSelect<T extends boolean = true> {
   id?: T;
   blockName?: T;
 }
@@ -1521,8 +1615,9 @@ export interface ProductsSelect<T extends boolean = true> {
   blocks?:
     | T
     | {
-        content?: T | ContentBlockSelect<T>;
         carousel?: T | CarouselBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        row?: T | RowBlockSelect<T>;
         catalog?: T | CatalogBlockSelect<T>;
       };
   size_mode?: T;
@@ -1652,6 +1747,16 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search_select".
+ */
+export interface SearchSelect<T extends boolean = true> {
+  text?: T;
+  quantity?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

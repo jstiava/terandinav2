@@ -17,7 +17,7 @@ import { Catalog } from '@/blocks/Catalog/config'
 import { compileTailwind } from '@/blocks/Content/compileTailwind'
 import { slugify } from '@/utilities/slugify'
 
-const blocks = [
+export const blocks = [
   Carousel,
   Content,
   Row,

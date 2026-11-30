@@ -24,6 +24,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
 import { ObjectId } from "mongodb"
 import ImageWithSkeleton from "@/components/ImageWithSkeleton"
+import { RenderBlocks } from "@/blocks/RenderBlocks"
 
 type Args = {
     params: Promise<{
@@ -273,8 +274,12 @@ export default async function ProductPage({ params: paramsPromise }: Args) {
 
 
                             <div className="flex flex-col p-2" >
+
+
+                                {product.blocks && <RenderBlocks blocks={product.blocks} />}
+
                                 <span {...{
-                                    className: "uppercase text-sm px-2"
+                                    className: "uppercase text-sm px-4"
                                 }}>RECOMMENDED PRODUCTS</span>
 
                                 <div className={cn(

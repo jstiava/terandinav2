@@ -28,6 +28,7 @@ import { Orders } from './collections/Orders/config'
 import { Parcels } from './collections/Parcels/config'
 import { CRM } from '@/collections/CRM/config'
 import { Settings } from '@/collections/Settings/config'
+import { Search } from '@/collections/Search/config'
 
 const collections = [
   Pages,
@@ -39,6 +40,7 @@ const collections = [
   Parcels,
   CRM,
   Users,
+  Search
 ]
 
 const globals = [Header, Footer, Settings]

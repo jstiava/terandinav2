@@ -7,10 +7,15 @@ export const EmailImage: Block = {
     // imageURL: '/blocks/Content.png',
     fields: [
         {
-            name: "image",
-            type: "relationship",
+            name: 'media',
+            type: 'upload',
             relationTo: 'media',
-            required: true
+            required: false,
+            filterOptions: {
+                mimeType: {
+                    contains: 'image',
+                },
+            }, 
         },
         {
             name: "props",

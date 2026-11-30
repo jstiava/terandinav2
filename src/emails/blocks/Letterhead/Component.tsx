@@ -16,7 +16,7 @@ export default function Letterhead({
   imageProps?: any
 }) {
 
-  console.log('Email letterhead block...');
+  console.count('Letterhead: component entered')
 
   return (
     <>

@@ -72,12 +72,13 @@ export default function ActiveCartDialog() {
         }}>
             <Dialog.DialogOverlay className="bg-black/30 backdrop-blur-md" />
             <Dialog.DialogContent>
-                <Dialog.DialogTitle>Return to checkout</Dialog.DialogTitle>
-                <Dialog.DialogDescription></Dialog.DialogDescription>
+                <Dialog.DialogTitle>Return to secure checkout</Dialog.DialogTitle>
+                <Dialog.DialogDescription>Would you like to return to your secure checkout session? If not, you'll still keep the items in the your cart.</Dialog.DialogDescription>
                 <Button {...{
                     onClick: e => {
                         CartContext.setCartToken(savedCartToken);
-                        router.push(`/order-status?token=${savedCartToken}`)
+                        setIsOpen(false);
+                        router.push(`/checkout`)
                     }
                 }}>Continue</Button>
                 <Button {...{

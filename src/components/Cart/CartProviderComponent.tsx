@@ -29,14 +29,15 @@ export type CheckoutDetailsType = {
     subtotal: number,
 }
 
-export type StripeLocationDetails = { 
-    "emailAddress"?: string | null, 
-    "name"?: string | null, 
-    "firstName"?: string | null, 
-    "lastName"?: string | null, 
+export type StripeLocationDetails = {
+    "emailAddress"?: string | null,
+    "name"?: string | null,
+    "firstName"?: string | null,
+    "lastName"?: string | null,
     phone?: string | null,
-    "address": { "line1": string | null, "line2": string | null, "city": string | null, "country": string, "postal_code": string | null, "state": string | null }, 
-    "complete": boolean }
+    "address": { "line1": string | null, "line2": string | null, "city": string | null, "country": string, "postal_code": string | null, "state": string | null },
+    "complete": boolean
+}
 
 export type SearchQuery = {
     query?: string | null,
@@ -49,7 +50,7 @@ export type SearchQuery = {
 
 export const CartProvider = createContext<{
     cart: ProductType[] | null;
-    add: (props: { item: ProductType }) => boolean;
+    add: (props: { item: ProductType, isChangeCart?: boolean }) => ProductType[] | null;
     remove: (props: {
         product_id: string,
         size?: string | null
@@ -76,7 +77,9 @@ export const CartProvider = createContext<{
     searchQuery: SearchQuery | null,
     setSearchQuery: Dispatch<SetStateAction<SearchQuery | null>>,
 
-    handleGoToCheckout: () => Promise<{ success: boolean, message: string }>
+    handleGoToCheckout: (props?: {
+        cart?: ProductType[]
+    }) => Promise<{ success: boolean, message: string }>
     handlePayNow: (props: {
         card: any
     }) => Promise<{ success: boolean, message: string, }>
@@ -125,20 +128,25 @@ export default function CartProviderComponent({ children }: {
         setCart([]);
     }
 
-    const add = ({ item }: { item: ProductType }) => {
+    const add = ({ item, isChangeCart = true }: { item: ProductType, isChangeCart?: boolean }) => {
 
         const existingItem = get({
             product_id: item.product.id,
             size: item.size
         });
+
         if (existingItem) {
-            return false;
+            return null;
         }
 
-        setCart(prev => {
-            return prev ? [...prev, item] : [item];
-        })
-        return false;
+        if (isChangeCart) {
+            setCart(prev => {
+                return prev ? [...prev, item] : [item];
+            })
+        }
+        
+        return cart ? [...cart, item] : [item]
+
     }
 
     const remove = (props: {
@@ -203,7 +211,9 @@ export default function CartProviderComponent({ children }: {
         setIsOpen(true);
     }
 
-    const handleGoToCheckout = async () => {
+    const handleGoToCheckout = async (props: {
+        cart?: ProductType[]
+    } = {}) => {
 
         if (!checkoutDetails || !checkoutDetails.emailAddress) {
             return {
@@ -212,8 +222,11 @@ export default function CartProviderComponent({ children }: {
             };
         }
 
+        const theCart = props.cart ?? cart;
+        setCart(theCart);
+
         const result = await handlePackageAndLockCart({
-            cart,
+            cart: theCart,
             checkoutDetails,
         });
 
@@ -298,7 +311,7 @@ export default function CartProviderComponent({ children }: {
             if (!result.success || !result.orderTrackingToken) {
                 throw Error("Did not work out")
             }
-            
+
             setCartToken(null);
             localStorage.removeItem("cartToken")
             router.push(`/order-status?token=${result.orderTrackingToken}`)
@@ -349,7 +362,9 @@ const useLocalStorageCheckoutDetailsEffect = ({ checkoutDetails, setCheckoutDeta
                 setCheckoutDetails(JSON.parse(savedValue));
             }
             else {
-                setCheckoutDetails({})
+                setCheckoutDetails({
+                    pickup: 'delivery'
+                })
             }
         }
     }, [])

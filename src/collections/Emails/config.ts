@@ -18,15 +18,18 @@ import { SendEmailCommand, SESv2Client } from '@aws-sdk/client-sesv2'
 import nodemailer from 'nodemailer'
 import OrderFulfillmentRequest from '@/emails/templates/OrderFulfillmentRequest'
 import OrderFulfillmentRequestPreview from '@/emails/preview/OrderFulfillmentRequestPreview'
-import { EmailButtonBlock, EmailContentBlock, EmailImageBlock } from '@/payload-types'
+import { EmailButtonBlock, EmailContentBlock, EmailImageBlock, EmailHeaderBlock, EmailSeperatorBlock, EmailCartBlock } from '@/payload-types'
 import BlankTemplate from '@/emails/templates/BlankTemplate'
 import { slugify } from '@/utilities/slugify'
 import TextOnlyEmailTemplate from '@/emails/templates/TextOnlyEmailTemplate'
 import TextOnlyEmailPreview from '@/emails/preview/TextOnlyEmailPreview'
 import path from 'path'
+import { EmailHeader } from '@/emails/blocks/Header/config'
+import { EmailSeperator } from '@/emails/blocks/Seperator/config'
+import { EmailCart } from '@/emails/blocks/Cart/config'
 
-const EMAIL_BLOCKS = [EmailContent, EmailButton, EmailImage]
-export type EmailBlockType = (EmailContentBlock | EmailButtonBlock | EmailImageBlock)[]
+const EMAIL_BLOCKS = [EmailContent, EmailButton, EmailImage, EmailHeader, EmailSeperator, EmailCart]
+export type EmailBlockType = (EmailContentBlock | EmailButtonBlock | EmailImageBlock | EmailHeaderBlock | EmailSeperatorBlock | EmailCartBlock )[]
 
 export const sesClient = new SESv2Client({
   region: process.env.AWS_SES_REGION ?? 'us-east-1',

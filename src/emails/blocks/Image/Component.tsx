@@ -1,10 +1,13 @@
+import { PROD_WEBSITE_URI } from '@/emails/templates/VerificationEmail';
 import { EmailImageBlock as EmailImageBlockProps, Media } from '@/payload-types'
 import { Img } from '@react-email/components';
 
 export default function EmailImageBlock(props: EmailImageBlockProps) {
 
-    console.log("Email image block...")
-    const { image, props: elementProps } = props;
+    const { media, props: elementProps } = props;
+
+    console.count('Image: component entered')
+
 
     return (
         // @ts-ignore
@@ -13,7 +16,7 @@ export default function EmailImageBlock(props: EmailImageBlockProps) {
             {...{
                 id: "",
                 alt: "",
-                src: `${'https://terandina.com'}${(image as Media).url}`,
+                src: `${PROD_WEBSITE_URI}${( media as Media).url}`,
                 className: 'aspect-square',
                 style: {
                     display: 'block',

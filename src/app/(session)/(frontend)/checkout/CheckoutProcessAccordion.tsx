@@ -387,19 +387,6 @@ export default function CheckoutProcessAccordion() {
         })}
       </Accordion.Accordion>
 
-      <p className="debug text-xs">{JSON.stringify({
-        // cartToken: CartContext.cartToken,
-        // deliveryTo:
-        //   CartContext.checkoutDetails?.pickup == 'pickup'
-        //     ? {
-        //       name: 'Native Sun LLC',
-        //       address: NATIVE_SUN_MERRILLVILLE_ADDRESS,
-        //       complete: true,
-        //     }
-        //     : CartContext.checkoutDetails?.deliveryTo!,
-        billingAddress: CartContext.checkoutDetails?.billingAddress,
-        // paymentIntentId: CartContext.checkoutDetails?.paymentIntentId,
-      }, null, 2)}</p>
     </div>
   )
 }

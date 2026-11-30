@@ -9,12 +9,7 @@ import { Catalog } from '@/blocks/Catalog/config'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import configPromise from '@payload-config'
 import { slugify } from '@/utilities/slugify'
-
-const blocks = [
-    Content,
-    Carousel,
-    Catalog
-]
+import { blocks } from '@/collections/Pages'
 
 export const Products: CollectionConfig = {
     slug: 'products',

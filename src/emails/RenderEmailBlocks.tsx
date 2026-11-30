@@ -2,16 +2,22 @@ import React, { Fragment } from 'react'
 
 import type { Email } from '@/payload-types'
 
-import { EmailContentBlock } from './blocks/Content/Component'
 import EmailButtonBlock from './blocks/Button/Component'
 import EmailImageBlock from './blocks/Image/Component'
 import { render } from '@react-email/components'
 import { EmailBlockType } from '@/collections/Emails/config'
+import EmailHeaderBlock from '@/emails/blocks/Header/Component'
+import EmailSeperatorBlock from '@/emails/blocks/Seperator/Component'
+import EmailContentBlock from '@/emails/blocks/Content/Component'
+import EmailCartBlock from '@/emails/blocks/Cart/Component'
 
 export const blockComponents = {
   emailContent: EmailContentBlock,
   emailButton: EmailButtonBlock,
-  emailImage: EmailImageBlock
+  emailImage: EmailImageBlock,
+  emailHeader: EmailHeaderBlock,
+  emailSeperator: EmailSeperatorBlock,
+  emailCart: EmailCartBlock
 }
 
 export const RenderEmailBlocks: React.FC<{

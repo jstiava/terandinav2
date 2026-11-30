@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Toggle } from "@/components/ui/toggle";
 import { DropdownMenuRadioItem } from "@/components/ui/dropdown-menu";
+import handleRecordSearchQuery from "@/Header/handleRecordSearchQuery";
 
 
 
@@ -94,6 +95,21 @@ export default function SearchDrawer(props: {
         return () => clearTimeout(timeout);
 
     }, [searchQuery, theFuse]);
+
+    useEffect(() => {
+
+        if (!searchQuery || !searchQuery.query) {
+            return;
+        }
+
+        const timeout = setTimeout(async () => {
+            const recorded = await handleRecordSearchQuery({
+                query: searchQuery.query!
+            }); 
+        }, 1000);
+
+        return () => clearTimeout(timeout);
+    }, [searchQuery]);
 
     const handleSearchQuery = (target: string) => {
         setIsBuffering(true);
@@ -461,7 +477,7 @@ export default function SearchDrawer(props: {
 
 
                             <div className="flex flex-col w-full  py-6 px-4 md:px-8 md:py-10">
- 
+
                                 <Button {...{
                                     size: 'lg',
                                     className: 'w-full',
