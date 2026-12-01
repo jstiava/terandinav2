@@ -41,8 +41,7 @@ export default function CheckoutOrderReceiptPreview() {
 
       {/* Payment note */}
       <p className="text-xs leading-5 text-muted-foreground">
-        Taxes are calculated based on your shipping address. You won&apos;t be charged until your
-        order is submitted.
+        Taxes and fees will be calculated at checkout
       </p>
     </div>
   )
