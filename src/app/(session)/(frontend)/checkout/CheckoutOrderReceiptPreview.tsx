@@ -39,10 +39,7 @@ export default function CheckoutOrderReceiptPreview() {
         <span className="font-canela text-2xl tabular-nums">{ formatPrice(CartContext.checkoutDetails?.totalDue ?? 0, 'usd')}</span>
       </div>
 
-      {/* Payment note */}
-      <p className="text-xs leading-5 text-muted-foreground">
-        Taxes and fees will be calculated at checkout
-      </p>
+    
     </div>
   )
 }
