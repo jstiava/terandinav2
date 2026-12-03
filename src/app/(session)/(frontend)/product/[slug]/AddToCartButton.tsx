@@ -10,6 +10,7 @@ import * as Dialog from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Field, FieldContent, FieldLabel } from '@/components/ui/field'
 import { useRouter } from 'next/navigation'
+import ApplePayButton from '@/app/(session)/(frontend)/product/[slug]/ApplePayButton'
 
 export default function AddToCartButton() {
 
@@ -40,6 +41,7 @@ export default function AddToCartButton() {
         size: ProductContext.size.id,
         quantity: ProductContext.quantity,
         product: ProductContext.product,
+        unitPriceInCents: ProductContext.product.prices && ProductContext.product.prices.length > 0 ? ProductContext.product.prices[0].amount : 0
       },
     })
 
@@ -140,7 +142,7 @@ export default function AddToCartButton() {
           </>
         )}
       </Button>
-      <Button  {...{
+      {/* <Button  {...{
         className: 'bg-black',
         variant: 'default',
         size: 'lg',
@@ -165,7 +167,15 @@ export default function AddToCartButton() {
         }
       }}>
         Buy Now
-      </Button>
+      </Button> */}
+      {/* <ApplePayButton {...{
+        applicationId: 'sandbox-sq0idb-NZA_DL8678BtDG2ki0QzsA',
+        locationId: 'LJ04DKJQH79JM',
+        amount: "99.99",
+        onTokenize: async (token) => {
+          console.log(token)
+        }
+      }} /> */}
       {message && <span className='text-xs text-red-400'>{message}</span>}
     </div>
   )

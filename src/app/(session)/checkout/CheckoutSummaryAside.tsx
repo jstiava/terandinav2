@@ -12,13 +12,18 @@ export default function CheckoutSummaryAside() {
 
 
   return (
-    <aside className="min-w-0">
-      <div className="sticky top-6 flex flex-col gap-6">
+    
+
+     
+
+      <div className="flex flex-col gap-6">
+
+         <div className="flex h-8 w-full"></div>
 
         {/* Cart */}
         <section className="flex flex-col gap-4">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-canela text-xl">
+            <h2 className="font-bold tracking-tight text-xl">
               Order Summary
             </h2>
 
@@ -68,7 +73,7 @@ export default function CheckoutSummaryAside() {
           <div className="h-px w-full bg-border" />
 
           <div className="flex items-center justify-between">
-            <h3 className="font-canela text-xl">
+            <h3 className="font-bold tracking-tight  text-xl">
               Order total
             </h3>
           </div>
@@ -77,6 +82,5 @@ export default function CheckoutSummaryAside() {
         </section>
 
       </div>
-    </aside>
   )
 }

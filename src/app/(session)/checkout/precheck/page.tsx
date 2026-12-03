@@ -2,13 +2,14 @@
 
 import { CartProvider } from "@/components/Cart/CartProviderComponent"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldContent, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea" 
+import { Textarea } from "@/components/ui/textarea"
 import { ArrowRightIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { prev } from "node_modules/cheerio/dist/esm/api/traversing"
-import { useContext, useState } from "react"
+import { useContext, useEffect, useState } from "react"
 
 export default function CheckoutPrecheckPage() {
 
@@ -16,7 +17,7 @@ export default function CheckoutPrecheckPage() {
     const router = useRouter();
     const [state, setState] = useState<'stable' | 'loading' | 'done' | 'error'>('stable');
 
-     const onClick = async () => {
+    const onClick = async () => {
 
         if (state == 'done') {
             setState('stable')
@@ -39,6 +40,10 @@ export default function CheckoutPrecheckPage() {
 
     }
 
+    useEffect(() => {
+        CartContext.close();
+    }, []);
+
     return (
         <div className="flex min-h-screen w-full flex-col items-center">
             {/* Page header
@@ -58,7 +63,7 @@ export default function CheckoutPrecheckPage() {
                 }}>Checkout as guest</h1>
 
                 <div className="flex flex-col gap-1 text-xs opacity-50">
-                    <span>Excellent choices. Ready to start your secure checkout? You have {CartContext.cart?.length} items in you cart.</span>
+                    <span>Enter your email address below to continue checkout as a guest. We'll use it to send your order confirmation and tracking updates.</span>
                 </div>
 
                 <Field>
@@ -81,6 +86,18 @@ export default function CheckoutPrecheckPage() {
                     </FieldContent>
                 </Field>
 
+                <Field orientation="horizontal">
+                    <Checkbox id="newsletter" />
+                    <div className="flex flex-col gap-1">
+                        <FieldLabel htmlFor="newsletter">
+                            Subscribe to newsletter <span className="opacity-30">(optional)</span>
+                        </FieldLabel>
+                        <p className="text-sm text-muted-foreground">
+                            Receive occasional updates, new arrivals, and special offers.
+                        </p>
+                    </div>
+                </Field>
+
 
 
                 <Button {...{
@@ -88,6 +105,8 @@ export default function CheckoutPrecheckPage() {
                     className: 'w-full h-12',
                     onClick
                 }}>{state == 'loading' ? 'Securing your cart...' : <>Proceed to checkout <ArrowRightIcon /></>}</Button>
+
+                <p className="text-center text-xs opacity-50">By confirming, you have read and accepted our privacy policy.</p>
             </main>
         </div>
     )

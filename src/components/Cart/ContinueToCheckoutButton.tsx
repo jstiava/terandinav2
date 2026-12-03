@@ -1,11 +1,12 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { CartProvider } from '@/components/Cart/CartProviderComponent'
 import { CheckIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import handlePackageAndLockCart from '@/app/(session)/(frontend)/checkout/handlePackageAndLockCart'
+import handlePackageAndLockCart from '@/app/(session)/checkout/handlePackageAndLockCart'
+import { decodeJwt } from 'jose'
 
 export default function ContinueToCheckoutButton() {
 
@@ -26,18 +27,30 @@ export default function ContinueToCheckoutButton() {
 
         setState('loading');
 
+        if (CartContext.cartToken) {
+            const { exp } = decodeJwt(CartContext.cartToken)
+            const isExpired = !exp || exp * 1000 <= Date.now();
+
+            if (!isExpired) {
+                if (!isExpired) {
+                    router.push('/checkout');
+                }
+            }
+        }
+
         const result = await CartContext.handleGoToCheckout();
 
         router.push(result && result.success ? '/checkout' : '/checkout/precheck');
 
-        setTimeout(() => {
-            // setIsDrawerOpen(true);
-            CartContext.close();
-            setState('stable')
-        }, 1000);
     }
 
-    return ( 
+    useEffect(() => {
+        if (!CartContext.isOpen) {
+            setState('stable');
+        }
+    }, [CartContext.isOpen])
+
+    return (
         <div className="flex gap-1 w-full flex-col">
             <Button {...{
                 className: "w-full h-12",
@@ -45,7 +58,7 @@ export default function ContinueToCheckoutButton() {
                 disabled: (!CartContext.cart || CartContext.cart.length === 0),
                 onClick
             }}>
-                {state == 'stable' && 'Continue as guest'}
+                {state == 'stable' && 'Continue to Checkout'}
                 {state == 'loading' && (
                     <div
                         {...{

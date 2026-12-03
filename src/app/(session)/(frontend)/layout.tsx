@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         data: headerData,
         user
       }} />
-      {children}
+      {children} 
       <Footer />
     </>
   )

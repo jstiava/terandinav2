@@ -5,8 +5,8 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { ProductType, StripeLocationDetails } from '@/components/Cart/CartProviderComponent'
 import { Product } from '@/payload-types'
-import { TrustedProductType } from '@/app/(session)/(frontend)/checkout/handlePackageAndLockCart'
-import { verifyCartToken } from '@/app/(session)/(frontend)/checkout/cart-token'
+import { TrustedProductType } from '@/app/(session)/checkout/handlePackageAndLockCart'
+import { verifyCartToken } from '@/app/(session)/checkout/cart-token'
 
 const stripe = new Stripe(String(process.env.STRIPE_SECRET_KEY))
 

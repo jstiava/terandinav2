@@ -1,5 +1,5 @@
 import { getCachedGlobal } from '@/utilities/getGlobals'
-import React from 'react'
+import React, { useEffect } from 'react'
 
 import type { Footer } from '@/payload-types'
 
@@ -11,12 +11,11 @@ import { cn } from '@/utilities/cn'
 import SubscribeToNewsletterButton from './SubscribeToNewsletterButton'
 
 export async function Footer() {
+
   const footerData: Footer = await getCachedGlobal('footer', 1)()
 
   return (
     <footer className="flex flex-col items-center w-full h-fit py-8 md:py-12 ">
-
-
 
       <div className="flex flex-col w-full max-w-[120rem]">
         <div className={cn(

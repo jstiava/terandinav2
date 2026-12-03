@@ -1,6 +1,6 @@
 'use server'
 
-import { TrustedProductType } from "@/app/(session)/(frontend)/checkout/handlePackageAndLockCart";
+import { TrustedProductType } from "@/app/(session)/checkout/handlePackageAndLockCart";
 import Mongo from "@/utilities/mongo";
 
 export const decrementInventoryAccordingToCartQuantity = async (props: {

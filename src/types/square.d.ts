@@ -1,7 +1,10 @@
-export { }
+// types/square.d.ts
 
-declare global {
-    interface Window {
-        Square: any
-    }
+interface Window {
+    Square: {
+        payments: (
+            applicationId: string,
+            locationId: string
+        ) => any;
+    };
 }

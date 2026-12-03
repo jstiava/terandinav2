@@ -61,13 +61,13 @@ export default async function handleRecordSearchQuery(props: {
 
     const cleanedQuery = normalizeSearchQuery(props.query);
 
-    if (user) {
-        return {
-            success: true,
-            message: "Do not record sign in user searches",
-            query: props.query
-        }
-    }
+    // if (user) {
+    //     return {
+    //         success: true,
+    //         message: "Do not record sign in user searches",
+    //         query: props.query
+    //     }
+    // }
 
     const docs = await payload.find({
         collection: 'search',

@@ -6,7 +6,7 @@ import { Product } from '@/payload-types'
 import { CheckoutDetailsType, ProductType } from '@/components/Cart/CartProviderComponent'
 
 import { createHash } from 'node:crypto'
-import { generateCartToken } from '@/app/(session)/(frontend)/checkout/cart-token'
+import { generateCartToken } from '@/app/(session)/checkout/cart-token'
 
 
 function stableStringify(obj: any): string {

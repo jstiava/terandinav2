@@ -140,6 +140,7 @@ export default function SearchDrawer(props: {
                 </Button>
             </Drawer.DrawerTrigger>
             <Drawer.DrawerContent {...{
+                forceMount: true,
                 className: "fixed inset-y-0 right-0 left-auto z-[101] h-full w-full flex flex-col border-l bg-transparent outline-none border-none"
             }}>
                 <div className="flex w-full h-screen">

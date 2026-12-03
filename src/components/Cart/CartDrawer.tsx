@@ -1,13 +1,16 @@
 'use client'
 
-import { useContext, useEffect, useState } from "react"
+import { useContext, useEffect, useMemo, useState } from "react"
 import { CartProvider } from "./CartProviderComponent"
 import { Button } from "../ui/button";
-import { ShoppingBasketIcon } from "lucide-react";
+import { ShoppingBasketIcon, XIcon } from "lucide-react";
 import * as Drawer from "@/components/ui/drawer";
 import { useRouter } from "next/navigation";
 import ProductCardInCart from "@/components/Cart/ProductCardInCart";
 import ContinueToCheckoutButton from "@/components/Cart/ContinueToCheckoutButton";
+import { formatPrice } from "@/collections/Products/formatPrice";
+import Image from "next/image";
+import { cn } from "@/utilities/cn";
 
 
 
@@ -18,6 +21,8 @@ export default function CartDrawer() {
     const { ...CartContext } = useContext(CartProvider);
 
     const [cartChanged, setCartChanged] = useState(false);
+
+    const [isFullScreen, setIsFullScreen] = useState(false);
 
     useEffect(() => {
 
@@ -30,8 +35,11 @@ export default function CartDrawer() {
 
         setTimeout(() => {
             setCartChanged(false)
-        }, 500)
-    }, [CartContext.cart])
+        }, 500);
+
+    }, [CartContext.cart]);
+
+
 
     return (
         <Drawer.Drawer {...{
@@ -53,63 +61,102 @@ export default function CartDrawer() {
                 </Button>
             </Drawer.DrawerTrigger>
             <Drawer.DrawerContent {...{
-                className: "fixed inset-y-0 right-0 left-auto z-[101] h-full w-full max-w-[70rem] flex flex-col border-l bg-background outline-none"
+                className: cn(
+                    "fixed flex flex-col  inset-y-0 right-0 left-auto z-[101] h-full  flex flex-col border-l bg-background outline-none",
+                    "w-full transition-[max-width] duration-500 ease-in-out",
+                    isFullScreen ? 'max-w-none' : 'max-w-[70rem]'
+                )
             }}>
-                <div className="flex flex-col py-6 px-4 md:px-8 md:py-10 w-full h-fit gap-4">
-                    <Drawer.DrawerTitle>Shopping Cart</Drawer.DrawerTitle>
-                    <div className="flex flex-col p-4 gap-4 ">
 
-                        {!CartContext.cart || CartContext.cart.length === 0 && (
-                            <div className="flex w-full h-fit py-4 items-center justify-center opacity-50 text-xs">
-                                <span>Cart is empty.</span>
-                            </div>
-                        )}
-                        {CartContext.cart?.map(item => {
+                <div className="flex flex-col w-full h-full justify-between ">
 
-                            const chosenSize = item.size ? item.product.sizes?.find(x => x.id == item.size) : null;
-                            const totalQuantity = chosenSize?.count ?? 0;
+                    <div className="flex flex-1 min-h-0 w-full">
+                        <div className="flex flex-col h-full w-full">
+                            <div className="flex w-full justify-between items-center h-14 px-5">
+                                <a {...{
+                                    href: "/"
+                                }}>
+                                    <Image {...{
+                                        src: "/logos/Terandina_clear.png",
+                                        width: 40,
+                                        height: 25,
+                                        alt: "Terandina LLC"
+                                    }} />
 
-                            const key = `${item.id}_${chosenSize?.id ?? 'no_chosen_size'}`
+                                </a>
 
-                            if (!chosenSize) {
-                                return <span key={item.id}>Something went wrong with {item.id}</span>
-                            }
-
-                            return (
-                                <ProductCardInCart
-                                    key={key} {...{
-                                        id: key,
-                                        product: item.product,
-                                        quantity: item.quantity,
-                                        size: chosenSize,
-                                        totalQuantity
-                                    }}
-                                />
-                            )
-
-                        })}
-                    </div>
-                    <div className="flex flex-col items-center justify-center flex-col w-full p-4 gap-2">
-
-                        {CartContext.isLocked ? (
-                            <>
-                            </>
-                        ) : (
-                            <>
-                                <ContinueToCheckoutButton />
+                                <Drawer.DrawerTitle className="text-xs opacity-50 p-0">Shopping Cart</Drawer.DrawerTitle>
 
                                 <Button {...{
-                                    className: "w-full",
-                                    size: 'lg',
-                                    variant: "outline",
-                                    onClick: e => {
-                                        CartContext.close()
-                                    }
+                                    variant: "ghost",
+                                    className: `aspect-square w-11 h-fit`,
+                                    onClick: e => CartContext.close()
                                 }}>
-                                    Keep Shopping
+                                    <XIcon />
                                 </Button>
-                            </>
-                        )}
+
+                            </div>
+
+                            <div className="flex flex-col gap-4 py-6 px-4 md:px-8 md:py-10">
+
+
+                                {!CartContext.cart || CartContext.cart.length === 0 && (
+                                    <div className="flex w-full h-fit py-4 items-center justify-center opacity-50 text-xs">
+                                        <span>Cart is empty.</span>
+                                    </div>
+                                )}
+
+                                {CartContext.cart?.map(item => {
+
+                                    const chosenSize = item.size ? item.product.sizes?.find(x => x.id == item.size) : null;
+                                    const totalQuantity = chosenSize?.count ?? 0;
+
+                                    const key = `${item.id}_${chosenSize?.id ?? 'no_chosen_size'}`
+
+                                    if (!chosenSize) {
+                                        return <span key={item.id}>Something went wrong with {item.id}</span>
+                                    }
+
+                                    return (
+                                        <ProductCardInCart
+                                            key={key} {...{
+                                                id: key,
+                                                product: item.product,
+                                                quantity: item.quantity,
+                                                size: chosenSize,
+                                                totalQuantity,
+                                                unitPriceInCents: item.unitPriceInCents
+                                            }}
+                                        />
+                                    )
+                                })}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col w-full h-fit py-6 px-4 md:px-8 md:py-10">
+                        <div className="flex items-baseline justify-between px-4">
+                            <span className="text-base font-medium">Total</span>
+
+                            <span className="font-canela text-2xl tabular-nums">{formatPrice(CartContext.subtotal, "usd")}</span>
+                        </div>
+
+                        <div className="flex flex-col items-center justify-center flex-col w-full p-4 gap-2">
+
+                            <ContinueToCheckoutButton />
+
+                            <Button {...{
+                                className: "w-full",
+                                size: 'lg',
+                                variant: "outline",
+                                onClick: e => {
+                                    CartContext.close()
+                                }
+                            }}>
+                                Keep Shopping
+                            </Button>
+                            <p className="text-center text-xs opacity-50">Free standard shipping on all U.S. orders. Taxes and fees will be calculated at checkout.</p>
+                        </div>
                     </div>
                 </div>
 

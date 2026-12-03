@@ -1,6 +1,6 @@
 'use server'
 
-import { generateShippoShipment } from "@/app/(session)/(frontend)/checkout/generateShippoShipment";
+import { generateShippoShipment } from "@/app/(session)/checkout/generateShippoShipment";
 import { Check, Truck } from "lucide-react";
 import Image from "next/image";
 

@@ -7,6 +7,7 @@ import './globals.css'
 
 import CartProviderComponent from '@/components/Cart/CartProviderComponent'
 import { archivo, canela } from '@/app/fonts'
+import Script from 'next/script'
 
 export default function RootLayout({
   children,
@@ -24,6 +25,14 @@ export default function RootLayout({
         <CartProviderComponent>
           <>{children}</>
         </CartProviderComponent>
+        {/* <Script
+          src="https://web.squarecdn.com/v1/square.js"
+          strategy="beforeInteractive"
+        /> */}
+        <Script
+          src="https://sandbox.web.squarecdn.com/v1/square.js"
+          strategy="beforeInteractive"
+        />
       </body>
     </html>
   )
@@ -39,7 +48,7 @@ export const metadata: Metadata = {
   },
 
   description:
-  'Discover Terandina LLC for thoughtfully designed clothing and apparel. Explore our latest styles and find pieces for everyday wear.',
+    'Discover Terandina LLC for thoughtfully designed clothing and apparel. Explore our latest styles and find pieces for everyday wear.',
 
   applicationName: 'Terandina LLC',
 

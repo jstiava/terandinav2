@@ -1,6 +1,6 @@
 'use server'
 
-import { generateShippoShipment } from "@/app/(session)/(frontend)/checkout/generateShippoShipment";
+import { generateShippoShipment } from "@/app/(session)/checkout/generateShippoShipment";
 import { CheckoutDetailsType } from "@/components/Cart/CartProviderComponent";
 import { ParcelCreateRequest } from "shippo";
 

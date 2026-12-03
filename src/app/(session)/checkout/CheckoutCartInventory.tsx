@@ -40,7 +40,14 @@ export default function CheckoutCartInventory() {
                             </div>
                         </div>
                         <div className="flex flex-col w-fit items-end text-xs gap-0">
-                            <span>{item.product.prices && item.product.prices.length > 0 ? formatPrice(item.product.prices[0].amount * 100 * item.quantity, item.product.prices[0].currency) : "--"}</span>
+                            {item.quantity == 1 ? (
+                                <span className="font-bold">{item.product.prices && item.product.prices.length > 0 ? formatPrice(item.product.prices[0].amount * 100 * item.quantity, item.product.prices[0].currency) : "--"}</span>
+                            ) : (
+                                <>
+                                    <span>{item.quantity}  x  {item.product.prices && item.product.prices.length > 0 ? formatPrice(item.product.prices[0].amount * 100, item.product.prices[0].currency) : "--"}</span>
+                                    <span className="font-bold">{item.product.prices && item.product.prices.length > 0 ? formatPrice(item.product.prices[0].amount * 100 * item.quantity, item.product.prices[0].currency) : "--"}</span>
+                                </>
+                            )}
                         </div>
                     </div>
                 )

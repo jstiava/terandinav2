@@ -2,14 +2,18 @@
 
 import { LockIcon } from 'lucide-react'
 import Script from 'next/script'
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import AcceptedCards from './AcceptedCards'
 import SquarePayNowButton from './SquarePayNowButton'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { Checkbox } from '@/components/ui/checkbox'
+import { CartProvider } from '@/components/Cart/CartProviderComponent'
 
 export default function SquarePaymentBox({ amount }: { amount: number }) {
   const cardRef = useRef<any>(null)
   const initializingRef = useRef(false)
 
+  const { ...CartContext } = useContext(CartProvider);
   const [state, setState] = useState<'stable' | 'loading' | 'done'>('stable');
   const [squareLoaded, setSquareLoaded] = useState(false)
   const [initializing, setInitializing] = useState(false)
@@ -111,16 +115,25 @@ export default function SquarePaymentBox({ amount }: { amount: number }) {
 
 
         {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <Field {...{
+          orientation: "horizontal",
+        }}>
+          <Checkbox {...{
+            id: "same-as-delivery",
+            checked: CartContext.checkoutDetails?.isShippingSameAsBillingAddress ?? false,
+            onCheckedChange: (checked) => CartContext.setCheckoutDetails(prev => ({
+              ...(prev ?? {}),
+              isShippingSameAsBillingAddress: checked == true
+            }))
+          }} />
+          <FieldLabel htmlFor="same-as-delivery">
+            Shipping address same as billing address
+          </FieldLabel>
+        </Field>
       </div>
 
-      <div className="flex gap-1 items-center text-xs">
-        <LockIcon
-          {...{
-            className: 'size-3',
-          }}
-        />
-        <span>Secured with Square</span>
-      </div>
+
 
       <SquarePayNowButton
         {...{

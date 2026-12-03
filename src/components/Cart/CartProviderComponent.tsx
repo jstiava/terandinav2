@@ -1,8 +1,8 @@
 'use client'
 
-import handleCompleteSquarePayment from "@/app/(session)/(frontend)/checkout/handleCompleteSquarePayment";
-import handlePackageAndLockCart from "@/app/(session)/(frontend)/checkout/handlePackageAndLockCart";
-import { createInitialPaymentIntent } from "@/app/(session)/(frontend)/checkout/createInitialPaymentIntent";
+import handleCompleteSquarePayment from "@/app/(session)/checkout/handleCompleteSquarePayment";
+import handlePackageAndLockCart from "@/app/(session)/checkout/handlePackageAndLockCart";
+import { createInitialPaymentIntent } from "@/app/(session)/checkout/createInitialPaymentIntent";
 import { Product } from "@/payload-types";
 import { createContext, Dispatch, JSX, RefObject, SetStateAction, useEffect, useState } from "react"
 import { useRouter } from "next/navigation";
@@ -13,6 +13,7 @@ export type ProductType = {
     size: string | null | undefined,
     quantity: number,
     product: Product,
+    unitPriceInCents: number
 };
 
 export type CheckoutDetailsType = {
@@ -27,7 +28,29 @@ export type CheckoutDetailsType = {
     totalDue: number,
     tax?: number,
     subtotal: number,
+    shipping_option: string | null
 }
+
+export const SHIPPING_OPTIONS = [
+    {
+        value: "ground",
+        name: "Ground",
+        priceInCents: 0,
+        description: "1-2 week delivery"
+    },
+     {
+        value: "priority",
+        name: "Priority",
+        priceInCents: 1000,
+        description: "2-3 days"
+    },
+     {
+        value: "overnight",
+        name: "Overnight",
+        priceInCents: 3000,
+        description: "As fast as possible"
+    }
+] as const;
 
 export type StripeLocationDetails = {
     "emailAddress"?: string | null,
@@ -81,8 +104,10 @@ export const CartProvider = createContext<{
         cart?: ProductType[]
     }) => Promise<{ success: boolean, message: string }>
     handlePayNow: (props: {
-        card: any
-    }) => Promise<{ success: boolean, message: string, }>
+        token: string
+    }) => Promise<{ success: boolean, message: string, }>,
+
+    subtotal: number
 
     // @ts-ignore
 }>(null);
@@ -100,12 +125,22 @@ export default function CartProviderComponent({ children }: {
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [cart, setCart] = useState<ProductType[] | null>(null);
     const [checkoutDetails, setCheckoutDetails] = useState<Partial<CheckoutDetailsType> | null>(null);
+    const [subtotal, setSubtotal] = useState(0);
 
     useEffect(() => {
         if (cartToken) {
             setIsLocked(true);
         }
-    }, [cartToken])
+    }, [cartToken]);
+
+    useEffect(() => {
+        setSubtotal(
+            cart?.reduce(
+                (prev, curr) => prev + (100 * (curr.quantity ?? 0) * (curr.unitPriceInCents ?? 0)),
+                0
+            ) ?? 0
+        );
+    }, [cart]);
 
     useLocalStorageCartToken({
         cartToken, setCartToken
@@ -144,7 +179,7 @@ export default function CartProviderComponent({ children }: {
                 return prev ? [...prev, item] : [item];
             })
         }
-        
+
         return cart ? [...cart, item] : [item]
 
     }
@@ -258,7 +293,7 @@ export default function CartProviderComponent({ children }: {
     }
 
     const handlePayNow = async (props: {
-        card: any
+        token: string
     }) => {
 
         try {
@@ -277,35 +312,9 @@ export default function CartProviderComponent({ children }: {
                 }
             }
 
-            const squareBillingContact = {
-                givenName: checkoutDetails.billingAddress?.firstName,
-                familyName: checkoutDetails.billingAddress?.lastName,
-                // phone: CartContext.phone_number,
-                addressLines: [
-                    checkoutDetails.billingAddress?.address.line1,
-                    checkoutDetails.billingAddress?.address.line2,
-                ].filter(Boolean),
-                city: checkoutDetails.billingAddress?.address.city,
-                state: checkoutDetails.billingAddress?.address.state,
-                postalCode: checkoutDetails.billingAddress?.address.postal_code,
-                countryCode: checkoutDetails.billingAddress?.address.country,
-                email: checkoutDetails.billingAddress?.emailAddress,
-            }
-
-            const paymentReadyPayload = {
-                amount: (checkoutDetails?.totalDue / 100).toFixed(2),
-                currencyCode: 'USD',
-                billingContact: squareBillingContact,
-                intent: 'CHARGE',
-                customerInitiated: true,
-                sellerKeyedIn: false,
-            }
-
-            const tokenResult = await props.card.tokenize(paymentReadyPayload)
-
             const result = await handleCompleteSquarePayment({
                 token: cartToken,
-                sourceId: tokenResult.token,
+                sourceId: props.token,
             });
 
             if (!result.success || !result.orderTrackingToken) {
@@ -342,7 +351,7 @@ export default function CartProviderComponent({ children }: {
 
     return (
         <CartProvider.Provider value={{
-            cart, clear, add, remove, get, close, isOpen, open, checkoutDetails, setCheckoutDetails, swap, searchQuery, setSearchQuery, handleGoToCheckout, isLocked, handlePayNow, cartToken, setCartToken
+            cart, clear, add, remove, get, close, isOpen, open, checkoutDetails, setCheckoutDetails, swap, searchQuery, setSearchQuery, handleGoToCheckout, isLocked, handlePayNow, cartToken, setCartToken, subtotal
         }}>
             {children}
         </CartProvider.Provider>
@@ -363,7 +372,8 @@ const useLocalStorageCheckoutDetailsEffect = ({ checkoutDetails, setCheckoutDeta
             }
             else {
                 setCheckoutDetails({
-                    pickup: 'delivery'
+                    pickup: 'delivery',
+                    shipping_option: 'ground'
                 })
             }
         }
